@@ -330,13 +330,15 @@ body.inGame #lobby{display:none}
 @media(prefers-reduced-motion:no-preference){#gameRoot .carta:not(.usado):hover{filter:brightness(1.12)}}
 
 /* Ajuste fino dos atributos: ícones recortados, números preservados e alinhamento */
-#gameRoot .carta .card-stats{display:flex;align-items:center;justify-content:space-between;gap:.65rem;min-height:2rem;padding:3px 7px;font-size:.82rem;font-weight:900;line-height:1;white-space:nowrap}
-#gameRoot .carta .card-attack,#gameRoot .carta .card-life{display:inline-flex;align-items:center;gap:.3rem;min-width:0}
-#gameRoot .carta .card-life{justify-content:flex-end;margin-left:auto}
-#gameRoot .carta .stat-icon{display:inline-block;font-family:'Material Symbols Rounded';font-size:19px;font-weight:600;font-style:normal;line-height:1;letter-spacing:normal;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;flex:0 0 auto}
+#gameRoot .carta .card-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(20px,auto);align-items:center;justify-items:stretch;column-gap:5px;row-gap:2px;min-height:2rem;padding:3px 5px;font-size:.82rem;font-weight:900;line-height:1;white-space:nowrap;box-sizing:border-box}
+#gameRoot .carta .card-attack,#gameRoot .carta .card-life{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:100%;margin:0;box-sizing:border-box}
+#gameRoot .carta .stat-icon{display:inline-block;font-family:'Material Symbols Rounded';font-size:clamp(14px,4.2vw,18px);font-weight:600;font-style:normal;line-height:1;letter-spacing:normal;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;flex:0 0 auto}
 #gameRoot .carta .card-attack .stat-icon{color:#f3c66c;text-shadow:0 1px 3px #000}
 #gameRoot .carta .card-life .stat-icon{color:#f06483;text-shadow:0 1px 3px #000}
-#gameRoot .carta .card-stats small{font-size:.78rem;line-height:1;font-weight:900}
+#gameRoot .carta .card-stats small{display:inline-block;font-size:clamp(10px,2.8vw,12px);line-height:1;font-weight:900;padding:0;margin:0;white-space:nowrap}
+#gameRoot .carta .card-stats.has-status{grid-template-rows:minmax(20px,auto) auto}
+#gameRoot .carta .card-status{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:12px;line-height:1}
+#gameRoot .carta .card-status small{font-size:10px;color:#d9efff;text-shadow:0 1px 3px #000}
 </style>
 </head>
 <body>
@@ -686,7 +688,7 @@ async function evento(){
   fazer();await sleep(500);render();
 }
 
-const face=(k,m)=>{const c=C[k];return `${c.a+c.v>14?'<i class="holo"></i>':''}<img src="${art(k)}" alt=""><b>${c.n}</b><span class="card-stats">${c.t==='m'?`<span class="card-attack"><i class="stat-icon" aria-hidden="true">swords</i><small>${m?m.a:c.a}</small></span><span class="card-life"><i class="stat-icon" aria-hidden="true">favorite</i><small>${m?m.v:c.v}</small>${m&&m.escudo?' <small>🛡</small>':''}${m&&(m.frio||m.gelado)?' <small>❄</small>':''}</span>`:`${c.t==='s'?'Magia':'Armadilha'} ◆${c.k}`}</span>`};
+const face=(k,m)=>{const c=C[k],status=m?[m.escudo?'🛡':'',m.frio||m.gelado?'❄':''].filter(Boolean):[];return `${c.a+c.v>14?'<i class="holo"></i>':''}<img src="${art(k)}" alt=""><b>${c.n}</b><span class="card-stats${status.length?' has-status':''}">${c.t==='m'?`<span class="card-attack"><i class="stat-icon" aria-hidden="true">swords</i><small>${m?m.a:c.a}</small></span><span class="card-life"><i class="stat-icon" aria-hidden="true">favorite</i><small>${m?m.v:c.v}</small></span>${status.length?'<span class="card-status">'+status.map(x=>'<small>'+x+'</small>').join('')+'</span>':''}`:`${c.t==='s'?'Magia':'Armadilha'} ◆${c.k}`}</span>`};
 const info=k=>{const c=C[k];return c.t==='m'?`<b>${c.sp}</b> (${c.k} de mana): ${c.tx}.`:`<b>${c.n}</b>: ${c.tx}.`};
 const dizer=t=>$('msg').textContent=t;
 function pode(p,k){
