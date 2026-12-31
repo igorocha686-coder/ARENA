@@ -383,6 +383,8 @@ body.inGame #lobby{display:none}
 #gameRoot .card-attack{color:#ffc36b}#gameRoot .card-life{color:#ff8caa}
 #gameRoot .card-attack .stat-icon{color:#ffc36b}#gameRoot .card-life .stat-icon{color:#ff8caa}
 @media(max-width:380px){#gameRoot .campo{gap:.32rem}#gameRoot .carta b{font-size:.58rem}#gameRoot .carta .card-stats{gap:.2rem;padding:2px 3px!important}}
+
+#gameRoot .barra .bar-icon{display:inline-block;font-family:'Material Symbols Rounded';font-size:17px;line-height:1;vertical-align:middle;font-weight:normal;font-style:normal;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased}#gameRoot .barra:not(.mana) .bar-icon{color:#ff9db4}#gameRoot .barra.mana .bar-icon{color:#9bdcff}
 </style>
 </head>
 <body>
@@ -747,7 +749,7 @@ function pode(p,k){
   if(['damage3','damage4','damage5','freezeStrong','weaken','bounce'].includes(c.fx))return P[1-p].campo.length>0;
   return true;
 }
-function barra(id,v,max,s){$(id).firstChild.style.width=v/max*100+'%';$(id).lastChild.textContent=s+' '+v}
+function barra(id,v,max,s){$(id).firstChild.style.width=v/max*100+'%';$(id).lastChild.innerHTML='<i class="bar-icon" aria-hidden="true">'+(id.startsWith('hp')?'favorite':'diamond')+'</i> '+v}
 function render(){
   [0,1].forEach(p=>{
     const d=P[p],n=d.traps.length;
