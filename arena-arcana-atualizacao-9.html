@@ -694,6 +694,7 @@ function impacto(el,k,crit=false){
 function ferir(l,alvo,d){
   const el=alvo?$('m'+alvo.id):$('hp'+l);
   if(alvo&&alvo.escudo){alvo.escudo=false;return flutuar(el,'🛡 BLOQUEADO','#08a')}
+  if(alvo&&alvo.marcado){d+=2;alvo.marcado=0;}
   som('impacto');impacto(el,alvo?.k||'raio');
   flutuar(el,'-'+d);
   if(!alvo){P[l].hp=Math.max(0,P[l].hp-d);barra('hp'+l,P[l].hp,P[l].max,'❤');return tremer(el)}
@@ -771,7 +772,7 @@ async function magia(p,k){
   }else if(k==='dobra'){
     P[p].mana=Math.min(10,P[p].mana+2);
   }else if(k==='purga'){
-    P[p].hp=Math.min(P[p].max,P[p].hp+3);barra('hp'+p,P[p].hp,P[p].max,'❤');
+    curar(p,3);
   }else if(k==='furia'){
     const m=[...P[p].campo].sort((a,b)=>a.a-b.a)[0];if(m){const antes=m.a;buffAtaque(m,3);m.usado=rodada===1;brilhar($('m'+m.id),k,20);flutuar($('m'+m.id),'+'+(m.a-antes)+' ⚔','#c25a00')}
   }
@@ -851,7 +852,10 @@ function comecar(p){
   const d=P[p];
   if(rodada>1){d.mana=Math.min(10,d.mana+2+(p===0&&temRel('runa')?1:0));if(d.mao.length<7)d.mao.push(sorteio(d));if(p===0&&temRel('grimorio')&&d.mao.length<7)d.mao.push(sorteio(d))}
   d.invocou=false;
-  d.campo.forEach(m=>{m.gelado=m.usado=m.frio>0;m.frio=0});
+  [...d.campo].forEach(m=>{
+    m.gelado=m.usado=m.frio>0;m.frio=0;
+    if(m.envenenado){m.envenenado=0;ferir(p,m,2);if(P[p].campo.includes(m))flutuar($('m'+m.id),'☠ -2','#9bd66b');}
+  });
 }
 const morreu=()=>P[0].hp<=0||P[1].hp<=0;
 function acabou(){
