@@ -372,7 +372,7 @@ body.inGame #lobby{display:none}
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EL={fogo:['#ffe08a','#ff5a1f','#35030f','•'],gelo:['#eafcff','#22aee8','#031538','✦'],mata:['#eaff9e','#1fae62','#022016','❧'],raio:['#fff9b0','#f5a800','#1f0b40','ϟ'],sombra:['#eec6ff','#8b3dff','#0d0224','●'],luz:['#fffdf0','#f0a93c','#3d1c5c','✧'],mar:['#c2fff4','#0e9eae','#021a30','○'],rosa:['#ffd9ef','#f0368a','#21032a','✿']};
-const EF={area:[4,6,'6 no alvo e 3 nos outros inimigos'],chuva:[5,4,'4 em todos os inimigos, ou 6 direto'],gelo:[4,5,'5 de dano e congela o alvo'],renascer:[4,5,'5 de dano e recupera toda a própria vida'],dreno:[3,4,'4 de dano e você cura 4'],escudo:[3,4,'4 de dano e ganha um escudo']};
+const EF={area:[4,6,'6 no alvo e 3 nos outros inimigos'],chuva:[5,4,'4 em todos os inimigos, ou 6 direto'],gelo:[4,5,'5 de dano e congela o alvo'],renascer:[4,5,'5 de dano e recupera toda a própria vida'],dreno:[3,4,'4 de dano e você cura 4'],escudo:[3,4,'4 de dano e ganha um escudo'],reviver:[4,8,'ao ser invocada, tenta trazer de volta um monstro destruído']};
 const LISTA=`Leão Solar,leao,fogo,4,9,Rugido Solar,area
 Leão das Geadas,leao,gelo,3,11,Juba de Neve,gelo
 Leão Dourado,leao,luz,5,8,Majestade,escudo
@@ -402,10 +402,71 @@ Valquíria,anjo,raio,5,8,Lança Celeste,area
 Anjo Caído,anjo,sombra,5,8,Penas Negras,dreno
 Ceifador Gélido,espectro,gelo,5,7,Foice de Gelo,gelo
 Espírito da Mata,espectro,mata,3,10,Abraço Verde,renascer
-Sombra Rubra,espectro,rosa,6,6,Pesadelo,area`;
+Sombra Rubra,espectro,rosa,6,6,Pesadelo,area
+Grifo Dourado,anjo,luz,4,9,Garras Celestes,area
+Basilisco Verde,serpente,mata,3,10,Olhar Petrificante,gelo
+Touro de Bronze,golem,fogo,4,12,Carga Vulcânica,area
+Aranha da Cripta,espectro,sombra,3,8,Teia Sombria,gelo
+Unicórnio Lunar,fenix,rosa,3,9,Brilho Curativo,renascer
+Tigre Rubro,lobo,fogo,5,7,Investida Carmesim,area
+Guardião das Runas,cavaleiro,mata,3,13,Muralha Rúnica,escudo
+Hidra das Profundezas,serpente,mar,5,9,Mordida Tripla,chuva
+Corvo do Eclipse,espectro,sombra,4,7,Asas do Eclipse,dreno
+Druida Ancestral,maga,mata,3,9,Raízes da Cura,renascer
+Falcão Elétrico,anjo,raio,5,6,Mergulho Trovejante,gelo
+Minotauro de Ferro,golem,raio,4,12,Martelo Sísmico,area
+Lince de Prata,lobo,gelo,4,8,Passo Congelante,gelo
+Dragão Esmeralda,dragao,mata,5,10,Sopro da Floresta,dreno
+Dragão Celestial,dragao,luz,4,11,Explosão Celeste,chuva
+Bruxa das Cinzas,maga,fogo,4,7,Maldição das Cinzas,dreno
+Cavaleiro Abissal,cavaleiro,sombra,5,9,Corte do Abismo,area
+Fênix Renascimento,fenix,luz,4,8,Chama da Memória,reviver
+Tartaruga de Jade,golem,mata,2,14,Carapaça Viva,escudo
+Lobo das Tempestades,lobo,raio,5,8,Uivo da Tormenta,area
+Sereia Coralina,maga,mar,3,9,Canto das Marés,chuva
+Gárgula Noturna,espectro,sombra,4,10,Asas de Pedra,escudo
+Pantera das Sombras,lobo,sombra,5,7,Bote Espectral,dreno
+Fada do Orvalho,maga,rosa,2,8,Toque Restaurador,renascer
+Cérbero Infernal,leao,fogo,5,11,Mordida Tripla,area
+Serpente de Cristal,serpente,gelo,4,9,Presas Prismáticas,gelo
+Titã de Granito,golem,mata,3,15,Punho de Rocha,escudo
+Arqueira Estelar,cavaleiro,rosa,4,8,Flecha Astral,chuva
+Anúbis Guardião,espectro,luz,4,10,Balança das Almas,dreno
+Dragão da Aurora,dragao,rosa,5,10,Chamas da Aurora,area`;
 const C={},ART={};
 LISTA.split('\n').forEach(t=>{const[n,tipo,el,a,v,sp,ef]=t.split(','),[k,d,tx]=EF[ef];C[n]={t:'m',n,tipo,el,a:+a,v:+v,sp,ef,k,d,tx,cor:EL[el][1],g:EL[el][3]};ART[n]=1});
-[['bencao','s','Bênção Astral',2,'luz','✚','cura 7 da sua vida'],['furia','s','Fúria do Pequeno',2,'fogo','⚔','seu monstro mais fraco ganha +3 de força e um novo ataque'],['meteoro','s','Meteoro',4,'fogo','☄','6 no inimigo com mais vida, ou 4 direto'],['nevasca','s','Nevasca',3,'gelo','❄','congela todos os monstros inimigos'],['relampago','s','Relâmpago',3,'raio','ϟ','4 de dano direto no rival'],['cristal','s','Cristal de Mana',0,'mar','◆','ganha 4 de mana'],['pacto','s','Pacto Sombrio',2,'sombra','☽','compra 2 cartas'],['espelho','t','Espelho Lunar',2,'luz','◈','devolve o próximo ataque ao atacante'],['raizes','t','Raízes Eternas',1,'mata','✿','cancela o próximo ataque e congela o atacante'],['portal','t','Portal do Vazio',2,'sombra','◎','manda o atacante de volta para a mão']].forEach(([id,t,n,k,el,g,tx])=>C[id]={t,n,k,el,g,tx,cor:EL[el][1]});
+[['bencao','s','Bênção Astral',2,'luz','✚','cura 7 da sua vida'],
+['furia','s','Fúria do Pequeno',2,'fogo','⚔','seu monstro mais fraco ganha +3 de ataque'],
+['meteoro','s','Meteoro',4,'fogo','☄','6 no inimigo com mais vida, ou 4 direto'],
+['nevasca','s','Nevasca',3,'gelo','❄','congela todos os monstros inimigos'],
+['relampago','s','Relâmpago',3,'raio','ϟ','4 de dano direto no rival'],
+['cristal','s','Cristal de Mana',0,'mar','◆','ganha 4 de mana'],
+['pacto','s','Pacto Sombrio',2,'sombra','☽','compra 2 cartas'],
+['armadura','s','Armadura Mística',2,'gelo','🛡','concede escudo ao seu monstro mais resistente'],
+['vitalidade','s','Vitalidade da Floresta',2,'mata','♥','um monstro aliado recebe +3 de vida, até +5 acima da vida inicial'],
+['chama','s','Chama Eterna',2,'fogo','🔥','um monstro aliado recebe +1 de ataque'],
+['marca','s','Marca do Caçador',2,'rosa','◎','marca o inimigo mais resistente para receber +2 de dano no próximo golpe'],
+['despertar','s','Despertar Arcano',3,'luz','✦','um monstro aliado recebe +1 de ataque e pode agir neste turno'],
+['purificar','s','Purificação',1,'mar','✧','remove congelamento e recupera o escudo de um aliado'],
+['barragem','s','Onda Arcana',3,'raio','ϟ','causa 2 de dano a todos os monstros inimigos'],
+['retorno','s','Fênix Renascimento',4,'fogo','♨','revive um monstro aliado destruído; uma vez por partida'],
+['espelho','t','Espelho Lunar',2,'luz','◈','devolve o próximo ataque ao atacante','refletir'],
+['raizes','t','Raízes Eternas',1,'mata','✿','cancela o próximo ataque e congela o atacante','congelar'],
+['portal','t','Portal do Vazio',2,'sombra','◎','manda o atacante de volta para a mão','retornar'],
+['espinhos','t','Armadilha de Espinhos',2,'fogo','✹','causa 3 de dano ao atacante','dano'],
+['gelo','t','Selo Glacial',2,'gelo','❄','congela o atacante','congelar'],
+['runa','t','Runa Enfraquecedora',1,'sombra','◉','reduz o ataque do atacante em 2','enfraquecer'],
+['barreira','t','Barreira Guardiã',2,'luz','⬡','protege o monstro aliado escolhido contra este golpe','proteger'],
+['estilhaço','t','Estilhaço Arcano',2,'raio','✧','causa 2 de dano ao atacante','dano'],
+['areia','t','Areia do Tempo',2,'mar','⌛','cancela o ataque e consome a ação','cancelar'],
+['correntes','t','Correntes de Ferro',2,'gelo','⛓','congela e enfraquece o atacante','congelar'],
+['drenagem','t','Selo de Drenagem',2,'sombra','☽','causa 2 de dano e cura 2 de vida','drenar'],
+['espelho_negro','t','Espelho Negro',3,'sombra','◈','devolve o próximo ataque ao atacante','refletir'],
+['cinzas','t','Manto de Cinzas',1,'fogo','♨','reduz o ataque do atacante em 2','enfraquecer'],
+['raízes2','t','Raízes Profundas',2,'mata','♣','congela o atacante','congelar'],
+['selo_luz','t','Selo da Aurora',2,'luz','✧','cancela o ataque','cancelar'],
+['vórtice','t','Vórtice de Retorno',3,'mar','◎','manda o atacante de volta para a mão','retornar'],
+['cristais','t','Campo de Cristais',2,'gelo','◆','causa 3 de dano ao atacante','dano']].forEach(([id,t,n,k,el,g,tx,fx])=>C[id]={t,n,k,el,g,tx,fx,cor:EL[el][1]});
 const MONS=Object.keys(ART),OUTRAS=Object.keys(C).filter(k=>!ART[k]);
 const mistura=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const sorteio=d=>{if(!d.baralho.length)d.baralho=mistura([...MONS,...OUTRAS]);return d.baralho.pop()};
@@ -629,8 +690,17 @@ function ferir(l,alvo,d){
   if(alvo.v>0)return tremer(el);
   const i=P[l].campo.indexOf(alvo);
   if(i>=0)P[l].campo.splice(i,1);
+  P[l].cemiterio??=[];P[l].cemiterio.push(alvo.k);
   som('morte');flutuar(el,'ELIMINADO!','#ffcf5c');
   el.animate([{},{transform:'scale(0) rotate(60deg)',filter:'brightness(4)',opacity:0}],{duration:550,fill:'forwards'});
+}
+function reviverAliado(p){
+  const d=P[p];d.cemiterio??=[];
+  if(d.reviveUsado){dizer('O Renascimento já foi usado nesta partida.');return false;}
+  if(!d.cemiterio.length||d.campo.length>=3){dizer('Não há espaço ou monstro destruído para reviver.');return false;}
+  const k=d.cemiterio.pop(),c=C[k],m={id:++uid,k,a:c.a,v:c.v,vInicial:c.v,usado:true};
+  d.campo.push(m);d.reviveUsado=true;render();brilhar($('m'+m.id),k,32);flutuar($('m'+m.id),'RENASCIDO','#ffcf5c');
+  dizer(c.n+' voltou à arena!');return true;
 }
 function curar(p,n){P[p].hp=Math.min(P[p].max,P[p].hp+n);flutuar($('hp'+p),'+'+n,'#4ade80');barra('hp'+p,P[p].hp,P[p].max,'❤')}
 async function show(k,nome){
@@ -662,8 +732,32 @@ async function magia(p,k){
     const j=P[p];let compradas=0;
     for(let i=0;i<2&&j.mao.length<9;i++){j.mao.push(sorteio(j));compradas++;}
     flutuar($('hp'+p),`+${compradas} carta${compradas===1?'':'s'}`,'#73d');
+  }else if(k==='retorno')reviverAliado(p);
+  else if(['armadura','vitalidade','chama','despertar','purificar'].includes(k)){
+    const m=[...P[p].campo].sort((a,b)=>k==='armadura'?b.v-a.v:a.v-b.v)[0];
+    if(!m){dizer('Não há monstro aliado para receber o efeito.');return;}
+    if(k==='armadura'){m.escudo=true;flutuar($('m'+m.id),'🛡 ESCUDO','#8bd5ff')}
+    if(k==='vitalidade'){const ganho=Math.min(3,Math.max(0,m.vInicial+5-m.v));m.v+=ganho;flutuar($('m'+m.id),'+'+ganho+' ❤','#4ade80')}
+    if(k==='chama'){m.a+=1;flutuar($('m'+m.id),'+1 ⚔','#ff9a42')}
+    if(k==='despertar'){m.a+=1;m.usado=false;flutuar($('m'+m.id),'DESPERTAR +1 ⚔','#ffe08a')}
+    if(k==='purificar'){m.frio=0;m.gelado=false;m.escudo=true;flutuar($('m'+m.id),'PURIFICADO','#8bd5ff')}
+    brilhar($('m'+m.id),k,20);
+  }else if(k==='marca'){
+    const m=[...P[o].campo].sort((a,b)=>b.v-a.v)[0];
+    if(m){m.marcado=1;flutuar($('m'+m.id),'MARCADO','#ff72c6')}
+  }else if(k==='barragem'){
+    [...P[o].campo].forEach(m=>ferir(o,m,2));
+  }else if(k==='veneno'){
+    const m=[...P[o].campo].sort((a,b)=>b.v-a.v)[0];if(m)m.envenenado=1;
+  }else if(k==='chama_area'){
+    [...P[o].campo].forEach(m=>ferir(o,m,1));
+  }else if(k==='dobra'){
+    P[p].mana=Math.min(10,P[p].mana+2);
+  }else if(k==='purga'){
+    P[p].hp=Math.min(P[p].max,P[p].hp+3);barra('hp'+p,P[p].hp,P[p].max,'❤');
+  }else if(k==='furia'){
+    const m=[...P[p].campo].sort((a,b)=>a.a-b.a)[0];if(m){m.a=Math.min(m.a+3,m.a+3);m.usado=rodada===1;brilhar($('m'+m.id),k,20);flutuar($('m'+m.id),'+3 ⚔','#c25a00')}
   }
-  else{const m=[...P[p].campo].sort((x,y)=>x.a-y.a)[0];m.a+=3;m.usado=rodada===1;brilhar($('m'+m.id),k,20);flutuar($('m'+m.id),'+3 ⚔','#c25a00')}
   await sleep(350);
 }
 async function usar(p,k){
@@ -672,10 +766,11 @@ async function usar(p,k){
   if(c.t==='m'){
     d.invocou=true;
     const m={id:++uid,k,a:c.a+(p===0&&temRel('lamina')?1:0),v:c.v,usado:rodada===1};if(p===0&&temRel('escudo')&&!d.campo.length)m.escudo=true;
-    d.campo.push(m);render();
+    m.vInicial=c.v;d.campo.push(m);render();
     const el=$('m'+m.id);
     el.animate([{transform:'scale(2.3) rotate(-15deg)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.5,.4,1)'});
     som('carta');som('invocar');brilhar(el,k,30);dizer((p?'O rival invocou ':'Você invocou ')+c.n+'!');
+    if(c.ef==='reviver')reviverAliado(p);
     await sleep(400);
     return;
   }
@@ -693,8 +788,14 @@ async function atacar(p,m,alvo,esp){
   const t=P[o].traps.shift();
   if(t){
     await show(t,C[t].n+'!');render();
-    if(t==='raizes'){m.frio=1;dizer('As raízes prenderam o atacante!')}
-    else if(t==='portal'){P[p].campo.splice(P[p].campo.indexOf(m),1);P[p].mao.push(m.k);dizer('O portal mandou o atacante de volta!')}
+    const fx=C[t].fx|| (t==='raizes'?'congelar':t==='portal'?'retornar':'refletir');
+    if(fx==='congelar'){m.frio=1;m.gelado=true;dizer('A armadilha congelou o atacante!')}
+    else if(fx==='retornar'){P[p].campo.splice(P[p].campo.indexOf(m),1);P[p].mao.push(m.k);dizer('O portal mandou o atacante de volta!')}
+    else if(fx==='enfraquecer'){m.a=Math.max(0,m.a-2);dizer('O ataque do monstro foi reduzido!')}
+    else if(fx==='proteger'&&alvo){alvo.escudo=true;ferir(o,alvo,esp?c.d:m.a);dizer('A barreira protegeu o aliado!')}
+    else if(fx==='cancelar'){dizer('A armadilha cancelou o ataque!')}
+    else if(fx==='drenar'){ferir(p,m,2);curar(o,2);dizer('A armadilha drenou a força do atacante!')}
+    else if(fx==='dano'){ferir(p,m,t==='espinhos'||t==='cristais'?3:2);dizer('A armadilha atingiu o atacante!')}
     else{ferir(p,m,esp?c.d:m.a);dizer('O espelho devolveu o golpe!')}
   }else if(esp){
     dizer(c.n+' usou '+c.sp+'!');
@@ -789,7 +890,7 @@ function novo(){
   if(!continuarRun){fase=1;relRun=[];}
   continuarRun=false;recompensaPendente=false;combo=0;melhorCombo=0;
   turno=0;rodada=1;ocupado=false;sel=mi=modo=null;
-  P=[0,1].map(()=>{const r=mistura([...MONS]),d={hp:30,mana:3,campo:[],traps:[],mao:r.splice(0,3),baralho:mistura([...r,...OUTRAS,...OUTRAS])};d.mao.push(sorteio(d),sorteio(d));return d});
+  P=[0,1].map(()=>{const r=mistura([...MONS]),d={hp:30,mana:3,campo:[],traps:[],cemiterio:[],reviveUsado:false,mao:r.splice(0,3),baralho:mistura([...r,...OUTRAS,...OUTRAS])};d.mao.push(sorteio(d),sorteio(d));return d});
   P[0].max=30+(temRel('coracao')?6:0);P[0].hp=P[0].max;P[1].max=P[1].hp=24+6*fase;
   $('nome1').textContent=`Fase ${fase}: ${RIVAIS[(fase-1)%5]}`;atualizarMeta();atualizarCombo();$('premioTexto').textContent='';$('recompensas').innerHTML='';$('novo').disabled=false;
   comecar(0);$('tela').hidden=true;
