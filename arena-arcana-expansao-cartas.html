@@ -359,6 +359,30 @@ body.inGame #lobby{display:none}
 #painel .grande{border:2px solid #d6b36c;background:#100b1c;box-shadow:0 0 0 3px #3b2a48,0 8px 24px #0009}
 .bt,.start-match{touch-action:manipulation}
 @media(max-width:380px){#mao{gap:.32rem}.carta .card-type{font-size:.42rem}.carta b{font-size:.58rem}.carta .card-stats{gap:.2rem;padding:2px 3px!important}.carta game-icon{width:15px;height:15px}}
+
+/* Arena — cenário, HUD e cartas: revisão visual */
+#gameRoot{position:relative;isolation:isolate;min-height:100svh;padding:.45rem .55rem 1.25rem;background:radial-gradient(ellipse at 50% 37%,#3a2a3c 0%,#191326 42%,#090811 100%);overflow:hidden}
+#gameRoot::before{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(180deg,#08071055,#100b1b99),radial-gradient(ellipse at 50% 68%,#8b512b30,transparent 48%),repeating-linear-gradient(90deg,#e4bd6a08 0 1px,transparent 1px 42px);opacity:.9}
+#gameRoot::after{content:"";position:absolute;z-index:-1;top:5.2rem;left:50%;transform:translateX(-50%);width:min(94vw,29rem);height:22rem;border:1px solid #d5ae6544;border-radius:50%;box-shadow:0 0 0 12px #c69a3210,0 0 0 28px #c69a3208, inset 0 0 55px #e7b75c12;pointer-events:none}
+#gameRoot .campo{position:relative;padding:.4rem .25rem;border:1px solid #c49b5940;border-radius:1rem;background:linear-gradient(180deg,#120d1cb8,#21172a99 48%,#100c19c9);box-shadow:inset 0 0 22px #0008,0 5px 16px #0005}
+#gameRoot .campo::before{content:"";position:absolute;inset:5px;border:1px solid #d7b46a20;border-radius:.75rem;pointer-events:none}
+#gameRoot .hud{position:relative;z-index:1;background:linear-gradient(135deg,#17101feF,#30203aE8,#100b18F2);border:1px solid #d9b86d99;box-shadow:0 5px 18px #0009,inset 0 1px #fff2}
+#gameRoot .barra{border:1px solid #e0bd784d;box-shadow:inset 0 2px 5px #0009}
+#gameRoot .barra span{display:flex;align-items:center;justify-content:center;gap:.28rem}
+#gameRoot .barra game-icon{width:17px;height:17px;vertical-align:middle}
+#gameRoot .barra.mana{border-color:#76caff88}
+#gameRoot #feed{border:1px solid #c6a35a55;border-radius:.65rem;background:#100b19d9;box-shadow:inset 0 0 14px #0008}
+#gameRoot #msg{color:#f7dca0;text-shadow:0 2px 4px #000}
+#gameRoot .carta{border:1px solid #d7b56b;background:linear-gradient(145deg,#f0d59a 0%,#6f4a25 7%,#1b1428 16%,#100b1c 84%,#b58b4d 100%);box-shadow:0 5px 14px #000a,0 0 12px color-mix(in srgb,var(--c),transparent 55%)}
+#gameRoot .carta .card-art{object-fit:cover;filter:saturate(1.12) contrast(1.06)}
+#gameRoot .carta .card-type:empty{display:none}
+#gameRoot .carta .card-type{margin:2px 2px 0;padding:1px 3px!important;font-size:.42rem;letter-spacing:.12em}
+#gameRoot .carta b{min-height:2.25em;padding:.16rem .1rem;color:#fff0ca;font:800 .65rem/1.15 Cinzel,Georgia,serif}
+#gameRoot .carta .card-stats{background:linear-gradient(90deg,#090712,#21152b,#090712);border-color:#d8b66c66}
+#gameRoot .carta .stat-icon{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:17px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased}
+#gameRoot .card-attack{color:#ffc36b}#gameRoot .card-life{color:#ff8caa}
+#gameRoot .card-attack .stat-icon{color:#ffc36b}#gameRoot .card-life .stat-icon{color:#ff8caa}
+@media(max-width:380px){#gameRoot .campo{gap:.32rem}#gameRoot .carta b{font-size:.58rem}#gameRoot .carta .card-stats{gap:.2rem;padding:2px 3px!important}}
 </style>
 </head>
 <body>
@@ -708,7 +732,7 @@ async function evento(){
   fazer();await sleep(500);render();
 }
 
-const face=(k,m)=>{const c=C[k],status=m?[m.escudo?'🛡':'',m.frio||m.gelado?'❄':''].filter(Boolean):[],tipo=c.t==='m'?'MONSTRO':c.t==='s'?'MAGIA':'ARMADILHA';return `${c.a+c.v>14?'<i class="holo"></i>':''}<img class="card-art" src="${art(k)}" alt="Arte de ${c.n}"><span class="card-type type-${c.t}">${tipo}</span><b>${c.n}</b><span class="card-stats${status.length?' has-status':''}">${c.t==='m'?`<span class="card-attack"><game-icon set="hades" name="sword" size="17" label="Ataque">⚔</game-icon><small>${m?m.a:c.a}</small></span><span class="card-life"><game-icon set="hades" name="heart" size="17" label="Vida">♥</game-icon><small>${m?m.v:c.v}</small></span>${status.length?'<span class="card-status">'+status.map(x=>'<small>'+x+'</small>').join('')+'</span>':''}`:`<span class="card-cost">◆ ${c.k} MANA</span>`}</span>`};
+const face=(k,m)=>{const c=C[k],status=m?[m.escudo?'🛡':'',m.frio||m.gelado?'❄':''].filter(Boolean):[];return `${c.a+c.v>14?'<i class="holo"></i>':''}<img class="card-art" src="${art(k)}" alt="Arte de ${c.n}"><b>${c.n}</b><span class="card-type type-${c.t}">${c.t==='s'?'MAGIA':c.t==='t'?'ARMADILHA':''}</span><span class="card-stats${status.length?' has-status':''}">${c.t==='m'?`<span class="card-attack"><i class="stat-icon" aria-hidden="true">swords</i><small>${m?m.a:c.a}</small></span><span class="card-life"><i class="stat-icon" aria-hidden="true">favorite</i><small>${m?m.v:c.v}</small></span>${status.length?'<span class="card-status">'+status.map(x=>'<small>'+x+'</small>').join('')+'</span>':''}`:`<span class="card-cost">◆ ${c.k} MANA</span>`}</span>`};
 const info=k=>{const c=C[k];return c.t==='m'?`<b>${c.sp}</b> (${c.k} de mana): ${c.tx}.`:`<b>${c.n}</b>: ${c.tx}.`};
 const dizer=t=>$('msg').textContent=t;
 function pode(p,k){
