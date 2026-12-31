@@ -471,7 +471,10 @@ LISTA.split('\n').forEach(t=>{const[n,tipo,el,a,v,sp,ef]=t.split(','),[k,d,tx]=E
 ['raízes2','t','Raízes Profundas',2,'mata','♣','congela o atacante','congelar'],
 ['selo_luz','t','Selo da Aurora',2,'luz','✧','cancela o ataque','cancelar'],
 ['vórtice','t','Vórtice de Retorno',3,'mar','◎','manda o atacante de volta para a mão','retornar'],
-['cristais','t','Campo de Cristais',2,'gelo','◆','causa 3 de dano ao atacante','dano']].forEach(([id,t,n,k,el,g,tx,fx])=>C[id]={t,n,k,el,g,tx,fx,cor:EL[el][1]});
+['cristais','t','Campo de Cristais',2,'gelo','◆','causa 3 de dano ao atacante','dano'],
+['teia','t','Teia da Cripta',1,'sombra','✣','congela o atacante','congelar'],
+['vampiro','t','Selo Vampírico',2,'rosa','♥','causa 2 de dano e cura 2 de vida','drenar'],
+['barricada','t','Muralha de Pedra',2,'mata','⬟','cancela o ataque','cancelar']].forEach(([id,t,n,k,el,g,tx,fx])=>C[id]={t,n,k,el,g,tx,fx,cor:EL[el][1]});
 const MONS=Object.keys(ART),OUTRAS=Object.keys(C).filter(k=>!ART[k]);
 const mistura=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const sorteio=d=>{if(!d.baralho.length)d.baralho=mistura([...MONS,...OUTRAS]);return d.baralho.pop()};
@@ -608,7 +611,7 @@ function pulverizar(img,el){
 
 const RIVAIS=['Aprendiz Nox','Bruxa Ivy','Lorde Brasa','Rainha Glacial','Imperador do Vazio'];
 const EVENTOS=[
-['🩸','Lua de Sangue','Todos os monstros ganham 2 de ataque','#c1121f',()=>P.forEach(d=>d.campo.forEach(m=>m.a+=2))],
+['🩸','Lua de Sangue','Todos os monstros ganham 2 de ataque','#c1121f',()=>P.forEach(d=>d.campo.forEach(m=>buffAtaque(m,2)))],
 ['💠','Chuva de Mana','Os dois ganham 3 de mana','#1668ff',()=>P.forEach(d=>d.mana=Math.min(10,d.mana+3))],
 ['🌳','Fonte da Vida','Os dois recuperam 5 de vida','#0f9d58',()=>P.forEach(d=>d.hp=Math.min(d.max,d.hp+5))],
 ['⚡','Tempestade Arcana','Todos os monstros sofrem 3 de dano','#7b2ff7',()=>[0,1].forEach(p=>[...P[p].campo].forEach(m=>ferir(p,m,3)))],
@@ -702,6 +705,7 @@ function ferir(l,alvo,d){
   som('morte');flutuar(el,'ELIMINADO!','#ffcf5c');
   el.animate([{},{transform:'scale(0) rotate(60deg)',filter:'brightness(4)',opacity:0}],{duration:550,fill:'forwards'});
 }
+function buffAtaque(m,n){const base=m.aInicial??m.a;m.a=Math.min(base+5,m.a+n);return m.a;}
 function reviverAliado(p){
   const d=P[p];d.cemiterio??=[];
   if(d.reviveUsado){dizer('O Renascimento já foi usado nesta partida.');return false;}
@@ -711,7 +715,7 @@ function reviverAliado(p){
     if(d.mao.length>=9){d.cemiterio.push(k);d.reviveUsado=false;dizer('Não há espaço na arena nem na mão para reviver.');return false;}
     d.mao.push(k);render();flutuar($('hp'+p),'CARTA REVIVIDA','#ffcf5c');dizer(c.n+' voltou para sua mão!');return true;
   }
-  const m={id:++uid,k,a:c.a,v:c.v,vInicial:c.v,usado:true};
+  const m={id:++uid,k,a:c.a,aInicial:c.a,v:c.v,vInicial:c.v,usado:true};
   d.campo.push(m);render();brilhar($('m'+m.id),k,32);flutuar($('m'+m.id),'RENASCIDO','#ffcf5c');
   dizer(c.n+' voltou à arena!');return true;
 }
@@ -751,8 +755,8 @@ async function magia(p,k){
     if(!m){dizer('Não há monstro aliado para receber o efeito.');return;}
     if(k==='armadura'){m.escudo=true;flutuar($('m'+m.id),'🛡 ESCUDO','#8bd5ff')}
     if(k==='vitalidade'){const ganho=Math.min(3,Math.max(0,m.vInicial+5-m.v));m.v+=ganho;flutuar($('m'+m.id),'+'+ganho+' ❤','#4ade80')}
-    if(k==='chama'){m.a+=1;flutuar($('m'+m.id),'+1 ⚔','#ff9a42')}
-    if(k==='despertar'){m.a+=1;m.usado=false;flutuar($('m'+m.id),'DESPERTAR +1 ⚔','#ffe08a')}
+    if(k==='chama'){const antes=m.a;buffAtaque(m,1);flutuar($('m'+m.id),'+'+(m.a-antes)+' ⚔','#ff9a42')}
+    if(k==='despertar'){const antes=m.a;buffAtaque(m,1);m.usado=false;flutuar($('m'+m.id),'DESPERTAR +'+(m.a-antes)+' ⚔','#ffe08a')}
     if(k==='purificar'){m.frio=0;m.gelado=false;m.escudo=true;flutuar($('m'+m.id),'PURIFICADO','#8bd5ff')}
     brilhar($('m'+m.id),k,20);
   }else if(k==='marca'){
@@ -769,7 +773,7 @@ async function magia(p,k){
   }else if(k==='purga'){
     P[p].hp=Math.min(P[p].max,P[p].hp+3);barra('hp'+p,P[p].hp,P[p].max,'❤');
   }else if(k==='furia'){
-    const m=[...P[p].campo].sort((a,b)=>a.a-b.a)[0];if(m){m.a=Math.min(m.a+3,m.a+3);m.usado=rodada===1;brilhar($('m'+m.id),k,20);flutuar($('m'+m.id),'+3 ⚔','#c25a00')}
+    const m=[...P[p].campo].sort((a,b)=>a.a-b.a)[0];if(m){const antes=m.a;buffAtaque(m,3);m.usado=rodada===1;brilhar($('m'+m.id),k,20);flutuar($('m'+m.id),'+'+(m.a-antes)+' ⚔','#c25a00')}
   }
   await sleep(350);
 }
@@ -778,7 +782,7 @@ async function usar(p,k){
   d.mao.splice(d.mao.indexOf(k),1);
   if(c.t==='m'){
     d.invocou=true;
-    const m={id:++uid,k,a:c.a+(p===0&&temRel('lamina')?1:0),v:c.v,usado:rodada===1};if(p===0&&temRel('escudo')&&!d.campo.length)m.escudo=true;
+    const m={id:++uid,k,a:c.a+(p===0&&temRel('lamina')?1:0),aInicial:c.a,v:c.v,vInicial:c.v,usado:rodada===1};if(p===0&&temRel('escudo')&&!d.campo.length)m.escudo=true;
     m.vInicial=c.v;d.campo.push(m);render();
     const el=$('m'+m.id);
     el.animate([{transform:'scale(2.3) rotate(-15deg)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'cubic-bezier(.2,1.5,.4,1)'});
