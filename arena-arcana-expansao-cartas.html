@@ -791,7 +791,7 @@ async function magia(p,k){
     if(k==='armadura'){m.escudo=true;flutuar($('m'+m.id),'🛡 ESCUDO','#8bd5ff')}
     if(k==='vitalidade'){const ganho=Math.min(3,Math.max(0,m.vInicial+5-m.v));m.v+=ganho;flutuar($('m'+m.id),'+'+ganho+' ❤','#4ade80')}
     if(k==='chama'){const antes=m.a;buffAtaque(m,1);flutuar($('m'+m.id),'+'+(m.a-antes)+' ⚔','#ff9a42')}
-    if(k==='despertar'){const antes=m.a;buffAtaque(m,1);m.usado=rodada===1;flutuar($('m'+m.id),'DESPERTAR +'+(m.a-antes)+' ⚔','#ffe08a')}
+    if(k==='despertar'){const antes=m.a;buffAtaque(m,1);m.usado=false;flutuar($('m'+m.id),'DESPERTAR +'+(m.a-antes)+' ⚔','#ffe08a')}
     if(k==='purificar'){m.frio=0;m.gelado=false;m.escudo=true;flutuar($('m'+m.id),'PURIFICADO','#8bd5ff')}
     brilhar($('m'+m.id),k,20);
   }else if(k==='marca'){
@@ -808,14 +808,14 @@ async function magia(p,k){
   }else if(k==='purga'){
     curar(p,3);
   }else if(k==='furia'){
-    const m=[...P[p].campo].sort((a,b)=>a.a-b.a)[0];if(m){const antes=m.a;buffAtaque(m,3);m.usado=rodada===1;brilhar($('m'+m.id),k,20);flutuar($('m'+m.id),'+'+(m.a-antes)+' ⚔','#c25a00')}
+    const m=[...P[p].campo].sort((a,b)=>a.a-b.a)[0];if(m){const antes=m.a;buffAtaque(m,3);brilhar($('m'+m.id),k,20);flutuar($('m'+m.id),'+'+(m.a-antes)+' ⚔','#c25a00')}
   }else if(C[k].fx){
     const fx=C[k].fx,aliado=[...P[p].campo].sort((a,b)=>a.v-b.v)[0],inimigo=[...P[o].campo].sort((a,b)=>b.v-a.v)[0];
     if(['buff1','buff2','buff3','buffShield','shield','life2','life3','ready'].includes(fx)&&aliado){
       if(fx==='buff1'||fx==='buff2'||fx==='buff3'||fx==='buffShield'){const n=fx==='buff1'?1:fx==='buff2'?2:fx==='buff3'?3:1;const antes=aliado.a;buffAtaque(aliado,n);flutuar($('m'+aliado.id),'+'+(aliado.a-antes)+' ⚔','#ffb347')}
       if(fx==='buffShield'||fx==='shield'){aliado.escudo=true;flutuar($('m'+aliado.id),'🛡 ESCUDO','#8bd5ff')}
       if(fx==='life2'||fx==='life3'){const n=fx==='life2'?2:3,ganho=Math.min(n,Math.max(0,aliado.vInicial+5-aliado.v));aliado.v+=ganho;flutuar($('m'+aliado.id),'+'+ganho+' ❤','#4ade80')}
-      if(fx==='ready')aliado.usado=rodada===1;
+      if(fx==='ready'){aliado.usado=false;flutuar($('m'+aliado.id),'PRONTO PARA AGIR','#ffe08a')}
       brilhar($('m'+aliado.id),k,18);
     }else if(fx==='damage3'||fx==='damage4'||fx==='damage5'){
       if(inimigo)ferir(o,inimigo,fx==='damage3'?3:fx==='damage4'?4:5);else ferir(o,null,fx==='damage3'?3:fx==='damage4'?4:5);
@@ -864,9 +864,9 @@ async function atacar(p,m,alvo,esp){
     await show(t,C[t].n+'!');render();
     const fx=C[t].fx|| (t==='raizes'?'congelar':t==='portal'?'retornar':'refletir');
     if(fx==='congelar'){m.frio=1;m.gelado=true;if(t==='correntes')m.a=Math.max(0,m.a-1);dizer('A armadilha congelou o atacante!')}
-    else if(fx==='retornar'){P[p].campo.splice(P[p].campo.indexOf(m),1);P[p].mao.push(m.k);dizer('O portal mandou o atacante de volta!')}
+    else if(fx==='retornar'){if(P[p].mao.length<9){P[p].campo.splice(P[p].campo.indexOf(m),1);P[p].mao.push(m.k);dizer('O portal mandou o atacante de volta!')}else dizer('A mão está cheia: o portal cancelou o ataque!')}
     else if(fx==='enfraquecer'){m.a=Math.max(0,m.a-2);dizer('O ataque do monstro foi reduzido!')}
-    else if(fx==='proteger'&&alvo){alvo.escudo=true;ferir(o,alvo,esp?c.d:m.a);dizer('A barreira protegeu o aliado!')}
+    else if(fx==='proteger'){if(alvo){alvo.escudo=true;ferir(o,alvo,esp?c.d:m.a);dizer('A barreira protegeu o aliado!')}else dizer('A barreira cancelou o ataque direto!')}
     else if(fx==='cancelar'){dizer('A armadilha cancelou o ataque!')}
     else if(fx==='drenar'){ferir(p,m,2);curar(o,2);dizer('A armadilha drenou a força do atacante!')}
     else if(fx==='dano'){ferir(p,m,t==='espinhos'||t==='cristais'?3:2);dizer('A armadilha atingiu o atacante!')}
