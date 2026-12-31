@@ -508,7 +508,7 @@ LISTA.split('\n').forEach(t=>{const[n,tipo,el,a,v,sp,ef]=t.split(','),[k,d,tx]=E
 const MONS=Object.keys(ART),OUTRAS=Object.keys(C).filter(k=>!ART[k]);
 const RARAS=['Fênix Renascimento','Dragão Celestial','Anúbis Guardião'];
 const mistura=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const montarBaralho=()=>mistura([...MONS.filter(k=>!RARAS.includes(k)),...RARAS.filter(()=>Math.random()<.06),...OUTRAS,...OUTRAS]);
+const montarBaralho=()=>mistura([...MONS.filter(k=>!RARAS.includes(k)),...RARAS.filter(()=>Math.random()<.06),...OUTRAS]);
 const sorteio=d=>{if(!d.baralho.length)d.baralho=montarBaralho();return d.baralho.pop()};
 
 const est=(x,y,R,r,n,f,o=1)=>`<polygon fill="${f}" opacity="${o}" points="${[...Array(n*2)].map((_,i)=>{const a=i*Math.PI/n-Math.PI/2,d=i%2?r:R;return (x+d*Math.cos(a)).toFixed(1)+','+(y+d*Math.sin(a)).toFixed(1)}).join(' ')}"/>`;
