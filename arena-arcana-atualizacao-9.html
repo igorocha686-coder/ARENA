@@ -757,7 +757,7 @@ async function magia(p,k){
     if(k==='armadura'){m.escudo=true;flutuar($('m'+m.id),'🛡 ESCUDO','#8bd5ff')}
     if(k==='vitalidade'){const ganho=Math.min(3,Math.max(0,m.vInicial+5-m.v));m.v+=ganho;flutuar($('m'+m.id),'+'+ganho+' ❤','#4ade80')}
     if(k==='chama'){const antes=m.a;buffAtaque(m,1);flutuar($('m'+m.id),'+'+(m.a-antes)+' ⚔','#ff9a42')}
-    if(k==='despertar'){const antes=m.a;buffAtaque(m,1);m.usado=false;flutuar($('m'+m.id),'DESPERTAR +'+(m.a-antes)+' ⚔','#ffe08a')}
+    if(k==='despertar'){const antes=m.a;buffAtaque(m,1);m.usado=rodada===1;flutuar($('m'+m.id),'DESPERTAR +'+(m.a-antes)+' ⚔','#ffe08a')}
     if(k==='purificar'){m.frio=0;m.gelado=false;m.escudo=true;flutuar($('m'+m.id),'PURIFICADO','#8bd5ff')}
     brilhar($('m'+m.id),k,20);
   }else if(k==='marca'){
@@ -807,7 +807,7 @@ async function atacar(p,m,alvo,esp){
   if(t){
     await show(t,C[t].n+'!');render();
     const fx=C[t].fx|| (t==='raizes'?'congelar':t==='portal'?'retornar':'refletir');
-    if(fx==='congelar'){m.frio=1;m.gelado=true;dizer('A armadilha congelou o atacante!')}
+    if(fx==='congelar'){m.frio=1;m.gelado=true;if(t==='correntes')m.a=Math.max(0,m.a-1);dizer('A armadilha congelou o atacante!')}
     else if(fx==='retornar'){P[p].campo.splice(P[p].campo.indexOf(m),1);P[p].mao.push(m.k);dizer('O portal mandou o atacante de volta!')}
     else if(fx==='enfraquecer'){m.a=Math.max(0,m.a-2);dizer('O ataque do monstro foi reduzido!')}
     else if(fx==='proteger'&&alvo){alvo.escudo=true;ferir(o,alvo,esp?c.d:m.a);dizer('A barreira protegeu o aliado!')}
