@@ -686,7 +686,7 @@ async function evento(){
   fazer();await sleep(500);render();
 }
 
-const face=(k,m)=>{const c=C[k];return `\${c.a+c.v>14?'<i class="holo"></i>':''}<img src="\${art(k)}" alt=""><b>\${c.n}</b><span class="card-stats">\${c.t==='m'?`<span class="card-attack"><i class="stat-icon" aria-hidden="true">swords</i><small>\${m?m.a:c.a}</small></span><span class="card-life"><i class="stat-icon" aria-hidden="true">favorite</i><small>\${m?m.v:c.v}</small>\${m&&m.escudo?' <small>🛡</small>':''}\${m&&(m.frio||m.gelado)?' <small>❄</small>':''}</span>`:`\${c.t==='s'?'Magia':'Armadilha'} ◆\${c.k}`}</span>`};
+const face=(k,m)=>{const c=C[k];return `${c.a+c.v>14?'<i class="holo"></i>':''}<img src="${art(k)}" alt=""><b>${c.n}</b><span class="card-stats">${c.t==='m'?`<span class="card-attack"><i class="stat-icon" aria-hidden="true">swords</i><small>${m?m.a:c.a}</small></span><span class="card-life"><i class="stat-icon" aria-hidden="true">favorite</i><small>${m?m.v:c.v}</small>${m&&m.escudo?' <small>🛡</small>':''}${m&&(m.frio||m.gelado)?' <small>❄</small>':''}</span>`:`${c.t==='s'?'Magia':'Armadilha'} ◆${c.k}`}</span>`};
 const info=k=>{const c=C[k];return c.t==='m'?`<b>${c.sp}</b> (${c.k} de mana): ${c.tx}.`:`<b>${c.n}</b>: ${c.tx}.`};
 const dizer=t=>$('msg').textContent=t;
 function pode(p,k){
