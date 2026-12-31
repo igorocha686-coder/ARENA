@@ -306,6 +306,26 @@ body.inGame #lobby{display:none}
 #lobby.lobby-approved .approved-player-copy strong{font-family:"ArenaAnton",Impact,sans-serif;font-weight:normal;letter-spacing:.015em}
 #lobby.lobby-approved .approved-stats strong{font-family:"ArenaAnton",Impact,sans-serif;font-weight:normal}
 
+
+/* ATUALIZAÇÃO VISUAL — molduras arcanas das cartas */
+#gameRoot .carta{isolation:isolate;position:relative;padding:4px;border:1px solid color-mix(in srgb,var(--c),#fff 48%);border-radius:10px;background:linear-gradient(145deg,color-mix(in srgb,var(--c),#fff 20%),#171027 38%,#080713 100%);box-shadow:0 5px 12px #000b,0 0 12px color-mix(in srgb,var(--c),transparent 68%),inset 0 0 0 1px #fff2;overflow:hidden}
+#gameRoot .carta:before{content:"";position:absolute;inset:3px;border:1px solid color-mix(in srgb,var(--c),#fff 35%);border-radius:7px;pointer-events:none;z-index:3;opacity:.65}
+#gameRoot .carta:after{content:"";position:absolute;inset:-60% -100%;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 42%,#ffffff18 49%,#fff8 50%,#ffffff18 51%,transparent 58%);transform:translateX(-65%);transition:transform .65s ease}
+#gameRoot .carta:hover:after,#gameRoot .carta.sel:after{transform:translateX(65%)}
+#gameRoot .carta img{position:relative;z-index:0;width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:6px;border:1px solid #fff5;filter:saturate(1.08) contrast(1.04)}
+#gameRoot .carta b{position:relative;z-index:4;margin:3px 1px 2px;min-height:2.8em;padding:3px 2px;border:1px solid color-mix(in srgb,var(--c),transparent 58%);border-radius:4px;background:linear-gradient(90deg,#090713dd,#241a38ee,#090713dd);color:#fff0c8;text-shadow:0 2px 3px #000,0 0 8px color-mix(in srgb,var(--c),transparent 25%);font-family:'Grenze Gotisch',serif;font-size:.85rem;font-weight:800;line-height:1.05}
+#gameRoot .carta span{position:relative;z-index:4;display:block;margin:2px 1px 1px;padding:3px 2px;border-radius:4px;background:#080611ef;color:#f8e8c1;font:800 .62rem/1.2 system-ui,sans-serif;text-shadow:0 1px 2px #000}
+#gameRoot .carta.tipo-s{border-color:#7ce8ff;box-shadow:0 5px 12px #000b,0 0 14px #26c9ff44,inset 0 0 0 1px #b5f4ff55}
+#gameRoot .carta.tipo-s:before{border-color:#8cecff}
+#gameRoot .carta.tipo-s b{color:#c9f5ff;border-color:#5bc9ed88}
+#gameRoot .carta.tipo-t{border-color:#e28bff;box-shadow:0 5px 12px #000b,0 0 14px #b34bdf44,inset 0 0 0 1px #f0baff55}
+#gameRoot .carta.tipo-t:before{border-color:#e7a0ff}
+#gameRoot .carta.tipo-t b{color:#f2d0ff;border-color:#bd73df88}
+#gameRoot .carta.sel{z-index:6;transform:translateY(-7px) scale(1.055);outline:2px solid #ffe7a0;box-shadow:0 0 0 3px #ffd36a44,0 0 25px 7px var(--c)}
+#gameRoot .carta.usado{filter:saturate(.55) brightness(.78)}
+#gameRoot .carta.alvo{outline:2px solid #ff5d72;box-shadow:0 0 20px #ff2d55aa}
+#gameRoot .carta .holo{z-index:5;mix-blend-mode:screen;opacity:.5}
+@media(prefers-reduced-motion:no-preference){#gameRoot .carta:not(.usado):hover{filter:brightness(1.12)}}
 </style>
 </head>
 <body>
@@ -682,10 +702,10 @@ function render(){
     const d=P[p],n=d.traps.length;
     barra('hp'+p,d.hp,d.max,'❤');barra('mp'+p,d.mana,10,'◆');
     $('arm'+p).textContent=n?`⚠ ${n} armadilha${n>1?'s':''}`:'';
-    $('campo'+p).innerHTML=[0,1,2].map(i=>{const m=d.campo[i];return m?`<button class="carta${m.usado&&turno===p?' usado':''}${sel===m.id?' sel':''}${modo&&p?' alvo':''}" id="m${m.id}" data-m="${m.id}" style="--c:${C[m.k].cor}">${face(m.k,m)}</button>`:'<div class="vaga"></div>'}).join('');
+    $('campo'+p).innerHTML=[0,1,2].map(i=>{const m=d.campo[i];return m?`<button class="carta tipo-${C[m.k].t}${m.usado&&turno===p?' usado':''}${sel===m.id?' sel':''}${modo&&p?' alvo':''}" id="m${m.id}" data-m="${m.id}" style="--c:${C[m.k].cor}">${face(m.k,m)}</button>`:'<div class="vaga"></div>'}).join('');
   });
   $('n1').textContent=P[1].mao.length+' cartas';
-  $('mao').innerHTML=P[0].mao.map((k,i)=>`<button class="carta${mi===i?' sel':''}${pode(0,k)?'':' fraco'}" data-i="${i}" style="--c:${C[k].cor}">${face(k)}</button>`).join('');
+  $('mao').innerHTML=P[0].mao.map((k,i)=>`<button class="carta tipo-${C[k].t}${mi===i?' sel':''}${pode(0,k)?'':' fraco'}" data-i="${i}" style="--c:${C[k].cor}">${face(k)}</button>`).join('');
   painel();
   $('fim').disabled=turno!==0||ocupado;
 }
