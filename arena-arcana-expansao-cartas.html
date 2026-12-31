@@ -339,6 +339,26 @@ body.inGame #lobby{display:none}
 #gameRoot .carta .card-stats.has-status{grid-template-rows:minmax(20px,auto) auto}
 #gameRoot .carta .card-status{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:12px;line-height:1}
 #gameRoot .carta .card-status small{font-size:10px;color:#d9efff;text-shadow:0 1px 3px #000}
+
+/* Ascensão visual — cartas e interface refinadas */
+.carta{isolation:isolate;position:relative;padding:4px;border:1px solid #d9bd7b;background:linear-gradient(145deg,#f0d59a 0%,#6f4a25 7%,#1b1428 16%,#100b1c 84%,#b58b4d 100%);box-shadow:0 5px 14px #000a,0 0 12px color-mix(in srgb,var(--c),transparent 55%)}
+.carta::after{content:"";position:absolute;inset:3px;border:1px solid #f6d99a66;border-radius:.55rem;pointer-events:none;z-index:3}
+.carta .card-art{display:block;width:100%;aspect-ratio:5/6;object-fit:cover;border:1px solid #d9bd7b99;border-radius:.48rem;background:#100b1c}
+.carta .card-type{display:block;margin:3px 2px 0;padding:2px 3px!important;border:1px solid #b9975a66;border-radius:3px;background:linear-gradient(90deg,#100b1ce8,#392b45e8,#100b1ce8);color:#e9d19a;font:800 .46rem/1.2 Cinzel,serif;letter-spacing:.13em;text-align:center}
+.carta .card-type.type-s{color:#9fd9ff;border-color:#6bb5e866}.carta .card-type.type-t{color:#e7a2b0;border-color:#bd718466}
+.carta b{min-height:2.65em;padding:.2rem .12rem;color:#fff0ca;font:800 .65rem/1.15 Cinzel,Georgia,serif;text-shadow:0 2px 3px #000;overflow-wrap:anywhere}
+.carta .card-stats{display:flex;align-items:center;justify-content:space-between;gap:.35rem;min-height:1.7rem;padding:3px 5px!important;margin:1px 1px 2px;border:1px solid #d8b66c66;border-radius:.35rem;background:linear-gradient(90deg,#090712,#21152b,#090712);color:#fff4d5;font-size:.78rem;font-weight:900;white-space:nowrap}
+.carta .card-attack,.carta .card-life{display:inline-flex;align-items:center;justify-content:center;gap:.22rem;min-width:0;line-height:1}
+.carta .card-attack{color:#ffc36b}.carta .card-life{color:#ff8caa;margin-left:0}
+.carta game-icon{display:inline-block;width:17px;height:17px;flex:none;vertical-align:middle;filter:drop-shadow(0 0 3px currentColor)}
+.carta .card-stats small{font:900 .75rem/1 system-ui,sans-serif;color:#fff8e8}
+.carta .card-cost{display:block;width:100%;text-align:center;color:#9edaff;font:900 .56rem/1.5 Cinzel,serif;letter-spacing:.08em}
+.carta .card-status{display:flex;align-items:center;justify-content:center;gap:.35rem;flex-basis:100%;padding:2px 0 0!important;border-top:1px solid #d8b66c44;color:#a9ddff}
+.carta .card-status small{font-size:.7rem}
+.carta .card-stats.has-status{flex-wrap:wrap}
+#painel .grande{border:2px solid #d6b36c;background:#100b1c;box-shadow:0 0 0 3px #3b2a48,0 8px 24px #0009}
+.bt,.start-match{touch-action:manipulation}
+@media(max-width:380px){#mao{gap:.32rem}.carta .card-type{font-size:.42rem}.carta b{font-size:.58rem}.carta .card-stats{gap:.2rem;padding:2px 3px!important}.carta game-icon{width:15px;height:15px}}
 </style>
 </head>
 <body>
@@ -688,7 +708,7 @@ async function evento(){
   fazer();await sleep(500);render();
 }
 
-const face=(k,m)=>{const c=C[k],status=m?[m.escudo?'🛡':'',m.frio||m.gelado?'❄':''].filter(Boolean):[];return `${c.a+c.v>14?'<i class="holo"></i>':''}<img src="${art(k)}" alt=""><b>${c.n}</b><span class="card-stats${status.length?' has-status':''}">${c.t==='m'?`<span class="card-attack"><i class="stat-icon" aria-hidden="true">swords</i><small>${m?m.a:c.a}</small></span><span class="card-life"><i class="stat-icon" aria-hidden="true">favorite</i><small>${m?m.v:c.v}</small></span>${status.length?'<span class="card-status">'+status.map(x=>'<small>'+x+'</small>').join('')+'</span>':''}`:`${c.t==='s'?'Magia':'Armadilha'} ◆${c.k}`}</span>`};
+const face=(k,m)=>{const c=C[k],status=m?[m.escudo?'🛡':'',m.frio||m.gelado?'❄':''].filter(Boolean):[],tipo=c.t==='m'?'MONSTRO':c.t==='s'?'MAGIA':'ARMADILHA';return `${c.a+c.v>14?'<i class="holo"></i>':''}<img class="card-art" src="${art(k)}" alt="Arte de ${c.n}" loading="lazy"><span class="card-type type-${c.t}">${tipo}</span><b>${c.n}</b><span class="card-stats${status.length?' has-status':''}">${c.t==='m'?`<span class="card-attack"><game-icon set="hades" name="sword" size="17" label="Ataque"></game-icon><small>${m?m.a:c.a}</small></span><span class="card-life"><game-icon set="hades" name="heart" size="17" label="Vida"></game-icon><small>${m?m.v:c.v}</small></span>${status.length?'<span class="card-status">'+status.map(x=>'<small>'+x+'</small>').join('')+'</span>':''}`:`<span class="card-cost">◆ ${c.k} MANA</span>`}</span>`};
 const info=k=>{const c=C[k];return c.t==='m'?`<b>${c.sp}</b> (${c.k} de mana): ${c.tx}.`:`<b>${c.n}</b>: ${c.tx}.`};
 const dizer=t=>$('msg').textContent=t;
 function pode(p,k){
@@ -1049,5 +1069,7 @@ document.onclick=async e=>{
 novo();
 // As artes SVG são usadas diretamente para evitar conversões em canvas que bloqueiam celulares.
 </script>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/game-style-icons@1/src/element.js"></script>
 </body>
 </html>
