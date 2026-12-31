@@ -374,7 +374,7 @@ body.inGame #lobby{display:none}
 #gameRoot #feed{border:1px solid #c6a35a55;border-radius:.65rem;background:#100b19d9;box-shadow:inset 0 0 14px #0008}
 #gameRoot #msg{color:#f7dca0;text-shadow:0 2px 4px #000}
 #gameRoot .carta{border:1px solid #d7b56b;background:linear-gradient(145deg,#f0d59a 0%,#6f4a25 7%,#1b1428 16%,#100b1c 84%,#b58b4d 100%);box-shadow:0 5px 14px #000a,0 0 12px color-mix(in srgb,var(--c),transparent 55%)}
-#gameRoot .carta .card-art{object-fit:cover;object-position:center 28%;image-rendering:pixelated;transform:scale(1.2);transform-origin:center 28%;filter:saturate(1.12) contrast(1.06)}
+#gameRoot .carta .card-art{object-fit:cover;filter:saturate(1.12) contrast(1.06)}
 #gameRoot .carta .card-type:empty{display:none}
 #gameRoot .carta .card-type{margin:2px 2px 0;padding:1px 3px!important;font-size:.42rem;letter-spacing:.12em}
 #gameRoot .carta b{min-height:2.25em;padding:.16rem .1rem;color:#fff0ca;font:800 .65rem/1.15 Cinzel,Georgia,serif}
@@ -436,7 +436,6 @@ body.inGame #lobby{display:none}
 <div id="mao"></div>
 <button class="bt" id="fim">Encerrar turno</button>
 <details><summary>Como jogar</summary><p>Invoque 1 monstro por turno e toque nele para atacar ou usar o especial. Magias e armadilhas gastam mana, que sobe 2 por turno. No primeiro turno ninguém ataca. A cada 2 rodadas cai um evento na arena, e ataques normais podem sair críticos. Vença para ganhar ouro, escolher relíquias e enfrentar rivais mais fortes.</p></details>
-<details class="art-credits"><summary>Créditos das artes</summary><p>Artes de monstros adaptadas de Guardian Monsters Artwork, por Georg Eckert / limbusdev, sob licença Creative Commons Attribution 4.0 (CC BY 4.0). As ilustrações foram enquadradas para os retratos das cartas Arena Arcana. Site do autor: https://github.com/limbusdev/guardian_monsters_artwork</p></details>
 </main>
 <div id="exitPrompt" class="exit-prompt" hidden role="dialog" aria-modal="true" aria-labelledby="exitTitle">
   <div class="exit-panel">
@@ -588,9 +587,6 @@ LISTA.split('\n').forEach(t=>{const[n,tipo,el,a,v,sp,ef]=t.split(','),[k,d,tx]=E
 ['teia','t','Teia da Cripta',1,'sombra','✣','congela o atacante','congelar'],
 ['vampiro','t','Selo Vampírico',2,'rosa','♥','causa 2 de dano e cura 2 de vida','drenar'],
 ['barricada','t','Muralha de Pedra',2,'mata','⬟','cancela o ataque','cancelar']].forEach(([id,t,n,k,el,g,tx,fx])=>C[id]={t,n,k,el,g,tx,fx,cor:EL[el][1]});
-const MONSTER_SPRITE_IDS=["1_0","1_1","1_2","2_0","2_1","2_2","3_0","3_1","3_2","4_0","4_1","4_2","5_0","6_0","6_1","6_2","7_0","7_1","7_2","8_0","8_1","9_0","9_1","10_0","10_1","11_0","11_1","12_0","12_1","13_0","13_1","14_0","14_1","15_0","15_1","16_0","16_1","16_2","17_0","17_1","17_2","18_0","18_1","18_2","19_0","19_1","19_2","20_0","20_1","20_2","21_0","21_1","21_2","22_0","22_1","23_0","24_0","25_0","26_0","26_1"];
-const MONSTER_ART={};
-Object.keys(ART).forEach((name,i)=>{if(MONSTER_SPRITE_IDS[i])MONSTER_ART[name]='https://raw.githubusercontent.com/limbusdev/guardian_monsters_artwork/master/sprites/monsters/128x128/'+MONSTER_SPRITE_IDS[i]+'.png'});
 const MONS=Object.keys(ART),OUTRAS=Object.keys(C).filter(k=>!ART[k]);
 const RARAS=['Fênix Renascimento','Dragão Celestial','Anúbis Guardião'];
 const mistura=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -619,15 +615,35 @@ t:(l,m,d,r,g)=>pa('M50 12L94 60L50 108L6 60Z',B)+pa('M50 28L80 60L50 92L20 60Z',
 const semente=s=>{let h=7;for(const x of s)h=(h*31+x.charCodeAt(0))>>>0;return n=>(h=h*48271%2147483647)%n};
 const cache={};
 function art(k){
-  if(MONSTER_ART[k])return MONSTER_ART[k];
   if(cache[k])return cache[k];
   const c=C[k],[l,m,d,p]=EL[c.el],r=semente(k+'x');
   const corpo=CORPO[c.tipo||c.t](l,m,d,r,c.g);
+  // Cada criatura recebe um conjunto próprio de traços, gerado pela semente do nome.
+  // Tudo é SVG inline: não depende de imagens, bibliotecas ou repositórios externos.
+  const forma=r(8), ornamento=r(8), marcas=r(7), olhos=r(6), detalhe=r(6);
+  const chifres=[
+    `M34 43Q18 25 25 8Q31 25 43 30L40 44ZM66 43Q82 25 75 8Q69 25 57 30L60 44Z`,
+    `M36 40L12 15L20 42L31 51ZM64 40L88 15L80 42L69 51Z`,
+    `M38 37Q25 5 9 13Q25 22 28 45ZM62 37Q75 5 91 13Q75 22 72 45Z`,
+    `M39 38L30 4L47 29ZM61 38L70 4L53 29Z`,
+    `M32 46Q7 37 8 20Q24 34 39 34ZM68 46Q93 37 92 20Q76 34 61 34Z`,
+    `M36 40L18 4L42 27ZM64 40L82 4L58 27Z`,
+    `M39 38Q32 15 43 8L47 31ZM61 38Q68 15 57 8L53 31Z`,
+    `M31 45L7 34L27 54ZM69 45L93 34L73 54Z`
+  ][forma];
+  const chifresSvg=pa(chifres, ornamento===1?m:l, `stroke="${d}" stroke-width="1.1" stroke-linejoin="round"`);
+  const crista=ornamento===0?pa('M39 34L44 12L50 29L56 8L61 34Z',l):ornamento===1?pa('M35 37Q50 4 65 37L59 33L50 18L41 33Z',m):ornamento===2?pa('M30 45L17 29L35 34L50 12L65 34L83 29L70 45Z',l):'';
+  const orelhas=ornamento===3?pa('M31 52L5 28L17 63ZM69 52L95 28L83 63Z',m):ornamento===4?pa('M32 52Q4 46 13 12Q31 24 39 44ZM68 52Q96 46 87 12Q69 24 61 44Z',l):'';
+  const joia=detalhe===0?est(50,42,7,3,6,'#fff2a8')+ci(50,42,3,l):detalhe===1?ci(50,39,5,m,`stroke="${l}" stroke-width="1.5"`):detalhe===2?pa('M50 32L57 41L50 50L43 41Z','#fff',`stroke="${l}" stroke-width="1.5"`):'';
+  const mascara=marcas===0?pa('M31 55Q50 44 69 55L64 68L50 73L36 68Z',d,'opacity=".72"'):marcas===1?pa('M34 48L45 54L50 49L55 54L66 48L62 63L50 68L38 63Z',l,'opacity=".8"'):marcas===2?pa('M26 78Q50 88 74 78L68 91Q50 99 32 91Z',m,'opacity=".75"'):'';
+  const riscos=Array.from({length:3+marcas%3},(_,i)=>pa(`M${22+i*7} 25l-5 9 8-3`, 'none', `stroke="${l}" stroke-width="1.7" stroke-linecap="round" opacity=".8"`)).join('');
+  const pupilas=olhos===0?ci(43,58,2.5,'#fff')+ci(57,58,2.5,'#fff'):olhos===1?pa('M38 57l10 3-10 3ZM62 57l-10 3 10 3Z','#fff'):olhos===2?ci(43,58,4,'#ffdf55')+ci(57,58,4,'#ffdf55'):olhos===3?pa('M39 56l8 2-8 2ZM61 56l-8 2 8 2Z','#ff3d70'):'';
+  const enfeites=`<g stroke-linejoin="round">${chifresSvg}${crista}${orelhas}${joia}${mascara}${riscos}${pupilas}</g>`;
   const halo=[`<circle cx="50" cy="48" r="43" fill="none" stroke="${l}" stroke-width="1.3" stroke-dasharray="2 4 12 4"/>`,est(50,48,75,15,14,l,.22),pa('M66 6a32 32 0 1 0 24 46a26 26 0 1 1-24-46z',l,'opacity=".85"')][r(3)];
   const serra=`M0 120V${80+r(16)}L20 ${60+r(22)}L36 ${84+r(10)}L54 ${64+r(20)}L72 ${86+r(8)}L86 ${68+r(16)}L100 ${84+r(12)}V120Z`;
   let pts='';
   for(let i=0;i<24;i++)pts+=`<text x="${r(100)}" y="${r(120)}" font-size="${3+r(7)}" fill="${i%3?l:'#fff'}" opacity=".${3+r(6)}">${p}</text>`;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="300" height="360"><defs><radialGradient id="f" cy=".4" r=".75"><stop stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient><linearGradient id="a" x2="0" y2="1"><stop stop-color="${l}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></linearGradient><linearGradient id="b" x2="1" y2="1"><stop stop-color="${m}"/><stop offset="1" stop-color="${d}"/></linearGradient><radialGradient id="v" r=".75"><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".65"/></radialGradient><filter id="g" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.5"/></filter></defs><rect width="100" height="120" fill="url(#f)"/>${halo}${ci(50,52,30,l,'opacity=".55" '+G)}${pa(serra,d,'opacity=".75"')}<g ${G}>${corpo}</g><g stroke="${l}" stroke-width=".6" stroke-linejoin="round">${corpo}</g>${pts}<rect width="100" height="120" fill="url(#v)"/></svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="300" height="360"><defs><radialGradient id="f" cy=".4" r=".75"><stop stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient><linearGradient id="a" x2="0" y2="1"><stop stop-color="${l}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></linearGradient><linearGradient id="b" x2="1" y2="1"><stop stop-color="${m}"/><stop offset="1" stop-color="${d}"/></linearGradient><radialGradient id="v" r=".75"><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".65"/></radialGradient><filter id="g" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.5"/></filter></defs><rect width="100" height="120" fill="url(#f)"/>${halo}${ci(50,52,30,l,'opacity=".55" '+G)}${pa(serra,d,'opacity=".75"')}<g ${G}>${corpo}</g><g stroke="${l}" stroke-width=".6" stroke-linejoin="round">${corpo}</g>${enfeites}${pts}<rect width="100" height="120" fill="url(#v)"/></svg>`;
   return cache[k]='data:image/svg+xml,'+encodeURIComponent(svg);
 }
 
