@@ -42,7 +42,7 @@ h1{margin:.2rem 0;font:900 1.6rem Cinzel,serif;color:#ffcf5c;text-shadow:0 0 14p
 #mao{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;padding:12px 0}
 #mao .carta{width:clamp(4.4rem,22vw,5.6rem)}
 #msg{margin:.2rem;min-height:1.3em;font-weight:700;color:#ffd36a}
-#painel{display:flex;justify-content:center;align-items:center;gap:.7rem;min-height:5rem;font-size:.85rem}
+#painel{display:flex;justify-content:center;align-items:center;gap:.7rem;min-height:5rem;font-size:.85rem}#painel:empty{display:none}#combo:empty{display:none}
 #painel p{margin:.3rem}
 .grande{width:7rem;flex:none;border-radius:.8rem;box-shadow:0 0 22px #a77bff}
 .bt{font:800 .9rem Cinzel,serif;border:0;border-radius:2rem;padding:.7rem 1.1rem;margin:.2rem;background:linear-gradient(#ffe27a,#ffab24);color:#2a1500;cursor:pointer;box-shadow:0 3px 0 #9a5b00}
@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid #12b8e8;outline-offset:2px}
 #tela h2{font:900 3rem Cinzel,serif;color:#ffcf5c}
 
 .game-header{justify-content:space-between;gap:.5rem;max-width:30rem;margin:0 auto .35rem}
-.game-header h1{font-size:clamp(1.25rem,5vw,1.8rem);text-align:left}
+.game-header h1{display:none}
 .back-lobby{flex:none;border:1px solid #b99a61;background:linear-gradient(145deg,#1c2a1d,#0b100c);color:#f1d59d;border-radius:.35rem;padding:.55rem .7rem;font:700 .65rem Cinzel,serif;letter-spacing:.04em;cursor:pointer}
 .back-lobby:active{transform:translateY(2px)}
 .back-lobby:focus-visible,.exit-actions button:focus-visible{outline:3px solid #f4d68c;outline-offset:3px}
@@ -615,7 +615,7 @@ const RELIQUIAS=[
 function salvarMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}atualizarMeta()}
 function atualizarMeta(){ $('ouro').textContent=meta.ouro;$('vitorias').textContent=meta.vitorias;$('faseMeta').textContent=fase }
 function temRel(id){return relRun.some(x=>x.id===id)}
-function atualizarCombo(){ $('combo').textContent=combo>=2?`🔥 COMBO x${combo} — ${combo*2} DE BÔNUS!`:'✧ ARENA ARCANA ✧';$('feed').textContent=combo>=2?'Sequência de ataques! Continue pressionando.':'Escolha suas cartas e prepare o próximo movimento.' }
+function atualizarCombo(){ $('combo').textContent=combo>=2?`🔥 COMBO x${combo} — ${combo*2} DE BÔNUS!`:'';$('feed').textContent=combo>=2?'Sequência de ataques! Continue pressionando.':'Escolha suas cartas e prepare o próximo movimento.' }
 let P,turno,rodada,ocupado,sel,mi,modo,uid=0;
 
 let ac,mudo=false,destravado=false,fase=1;
