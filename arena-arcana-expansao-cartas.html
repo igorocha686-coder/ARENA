@@ -647,21 +647,15 @@ function destravar(){if(destravado)return;destravado=true;try{audio();speechSynt
 
 const FIS={fogo:[-.35,1],gelo:[.5,.3],mata:[.04,3],raio:[0,0],sombra:[0,5],luz:[-.1,.6],mar:[.22,2],rosa:[.06,2.2]};
 function pulverizar(img,el){
-  const r=img.getBoundingClientRect(),cv=$('po'),x=cv.getContext('2d'),t=document.createElement('canvas'),tx=t.getContext('2d'),[gr,giro]=FIS[el],W=28,H=34,s=r.width/W,ps=[];
-  cv.width=innerWidth;cv.height=innerHeight;t.width=W;t.height=H;
-  let d,ini;
-  try{tx.drawImage(img,0,0,W,H);d=tx.getImageData(0,0,W,H).data}catch(e){return}
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const o=(j*W+i)*4,a=i-W/2,b=j-H/2,v=.2+Math.random()*.6,z=el==='raio'?(Math.random()-.5)*18:0;ps.push([r.x+i*s,r.y+j*r.height/H,a*v-b*giro*.22+z,b*v+a*giro*.22,`rgb(${d[o]},${d[o+1]},${d[o+2]})`])}
-  img.style.visibility='hidden';
-  const quadro=n=>{
-    ini??=n;const k=(n-ini)/1100;
-    x.clearRect(0,0,cv.width,cv.height);
-    if(k>=1)return;
-    x.globalAlpha=1-k*k;
-    for(const q of ps){q[0]+=q[2];q[1]+=q[3];q[2]*=.97;q[3]=q[3]*.97+gr;x.fillStyle=q[4];const w=s*(1.1-k*.8);x.fillRect(q[0],q[1],w,w)}
-    requestAnimationFrame(quadro);
-  };
-  requestAnimationFrame(quadro);
+  const r=img.getBoundingClientRect(),cv=$('po'),ctx=cv.getContext('2d',{alpha:true}),t=document.createElement('canvas'),tx=t.getContext('2d',{willReadFrequently:true});
+  const W=18,H=22,sx=r.width/W,sy=r.height/H,ps=[],par=FIS[el]||[.08,.1],gr=par[0],giro=par[1];
+  cv.width=Math.max(1,Math.floor(innerWidth));cv.height=Math.max(1,Math.floor(innerHeight));t.width=W;t.height=H;
+  try{tx.drawImage(img,0,0,W,H)}catch(e){return}
+  let data;try{data=tx.getImageData(0,0,W,H).data}catch(e){return}
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const o=(j*W+i)*4,a=i-W/2,b=j-H/2,v=.2+Math.random()*.6;ps.push({x:r.left+(i+.5)*sx,y:r.top+(j+.5)*sy,dx:a*v-b*giro*.22,dy:b*v+a*giro*.22+gr*3,color:'rgba('+data[o]+','+data[o+1]+','+data[o+2]+','+(data[o+3]/255)+')'});}
+  img.style.visibility='hidden';let start=0,raf=0;
+  const draw=now=>{if(!start)start=now;const k=Math.min(1,(now-start)/620);ctx.clearRect(0,0,cv.width,cv.height);ctx.globalAlpha=1-k;for(const p of ps){p.x+=p.dx;p.y+=p.dy;p.dx*=.975;p.dy=p.dy*.975+gr*.08;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,Math.max(1,sx*(1-k*.75)),Math.max(1,sy*(1-k*.75)));}ctx.globalAlpha=1;if(k<1)raf=requestAnimationFrame(draw);else{ctx.clearRect(0,0,cv.width,cv.height);img.style.visibility='';}};
+  raf=requestAnimationFrame(draw);return ()=>{cancelAnimationFrame(raf);ctx.clearRect(0,0,cv.width,cv.height);img.style.visibility='';};
 }
 
 const RIVAIS=['Aprendiz Nox','Bruxa Ivy','Lorde Brasa','Rainha Glacial','Imperador do Vazio'];
@@ -779,21 +773,19 @@ function reviverAliado(p){
 }
 function curar(p,n){P[p].hp=Math.min(P[p].max,P[p].hp+n);flutuar($('hp'+p),'+'+n,'#4ade80');barra('hp'+p,P[p].hp,P[p].max,'❤')}
 async function show(k,nome){
-  const b=document.body,c=C[k];
+  const b=document.body,c=C[k],fx=$('fx');let cancelarParticulas=null;
   b.style.setProperty('--tom',c.cor);b.classList.add('especial');
-  $('fx').innerHTML=`<div class="onda"></div><img src="${art(k)}" alt=""><h2>${nome}</h2>`;
-  som(c.el);falar(c.t==='m'?`${c.n}! ${nome}!`:nome);
-  particulas(c.g,c.cor,innerWidth/2,innerHeight/2,60);
-  await sleep(650);
-  const img=$('fx').querySelector('img');
-  if(!calmo){
-    await img.animate([{transform:'none'},{transform:'rotateY(720deg) scale(1.2)'}],{duration:800,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'}).finished;
-    pulverizar(img,c.el);som('boom');
-    document.querySelector('main').animate([[0,0],[-12,7],[11,-8],[-8,-5],[6,4],[0,0]].map(([x,y])=>({transform:`translate(${x}px,${y}px)`})),{duration:500});
-  }
-  await sleep(1100);
-  $('fx').innerHTML='';b.classList.remove('especial');
-  await sleep(100);
+  fx.innerHTML='<div class="onda"></div><img src="'+art(k)+'" alt=""><h2>'+nome+'</h2>';
+  som(c.el);falar(c.t==='m'?c.n+'! '+nome+'!':nome);particulas(c.g,c.cor,innerWidth/2,innerHeight/2,36);
+  try{
+    await sleep(320);const img=fx.querySelector('img');
+    if(img&&!calmo){
+      try{await img.animate([{transform:'none'},{transform:'rotateY(360deg) scale(1.08)'}],{duration:420,easing:'ease-in-out'}).finished}catch(e){}
+      if(img.isConnected){cancelarParticulas=pulverizar(img,c.el);som('boom');}
+      const main=document.querySelector('main');if(main&&!calmo)main.animate([[0,0],[-5,3],[5,-3],[-3,-2],[0,0]].map(([x,y])=>({transform:'translate('+x+'px,'+y+'px)'})),{duration:260});
+      await sleep(680);
+    }else await sleep(450);
+  }finally{if(cancelarParticulas)cancelarParticulas();fx.innerHTML='';b.classList.remove('especial');}
 }
 async function magia(p,k){
   const o=1-p;
@@ -1042,16 +1034,7 @@ document.onclick=async e=>{
   render();
 };
 novo();
-// converte cada arte em imagem pronta uma única vez, uma por vez
-const fila=[...new Set(Object.keys(C))];
-(function converter(){
-  const k=fila.shift();
-  if(!k)return;
-  const img=new Image(),prox=()=>setTimeout(converter,50);
-  img.onload=()=>{try{const t=document.createElement('canvas');t.width=300;t.height=360;t.getContext('2d').drawImage(img,0,0,300,360);cache[k]=t.toDataURL('image/jpeg',.85)}catch(e){}prox()};
-  img.onerror=prox;
-  img.src=art(k);
-})();
+// As artes SVG são usadas diretamente para evitar conversões em canvas que bloqueiam celulares.
 </script>
 </body>
 </html>
