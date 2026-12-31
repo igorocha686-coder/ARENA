@@ -436,6 +436,11 @@ Dragão da Aurora,dragao,rosa,5,10,Chamas da Aurora,area`;
 const C={},ART={};
 LISTA.split('\n').forEach(t=>{const[n,tipo,el,a,v,sp,ef]=t.split(','),[k,d,tx]=EF[ef];C[n]={t:'m',n,tipo,el,a:+a,v:+v,sp,ef,k,d,tx,cor:EL[el][1],g:EL[el][3]};ART[n]=1});
 [['bencao','s','Bênção Astral',2,'luz','✚','cura 7 da sua vida'],
+['veneno','s','Névoa Venenosa',2,'mata','☠','envenena o inimigo mais resistente'],
+['chama_area','s','Chuva de Brasas',3,'fogo','🔥','causa 1 de dano a todos os monstros inimigos'],
+['dobra','s','Dobra de Mana',1,'mar','◆','recupera 2 de mana'],
+['purga','s','Luz Restauradora',2,'luz','✚','recupera 3 pontos de vida'],
+['cura_rapida','s','Orvalho Vital',1,'rosa','♥','cura 4 pontos de vida'],
 ['furia','s','Fúria do Pequeno',2,'fogo','⚔','seu monstro mais fraco ganha +3 de ataque'],
 ['meteoro','s','Meteoro',4,'fogo','☄','6 no inimigo com mais vida, ou 4 direto'],
 ['nevasca','s','Nevasca',3,'gelo','❄','congela todos os monstros inimigos'],
@@ -626,7 +631,10 @@ function pode(p,k){
   if(c.t==='m')return !d.invocou&&d.campo.length<3;
   if(d.mana<c.k)return false;
   if(c.t==='t')return d.traps.length<2;
-  return k==='nevasca'?P[1-p].campo.length>0:k!=='furia'||d.campo.length>0;
+  if(['nevasca','marca','veneno'].includes(k))return P[1-p].campo.length>0;
+  if(['armadura','vitalidade','chama','despertar','purificar','furia'].includes(k))return d.campo.length>0;
+  if(k==='retorno')return !!d.cemiterio?.length&&!d.reviveUsado&&(d.campo.length<3||d.mao.length<9);
+  return true;
 }
 function barra(id,v,max,s){$(id).firstChild.style.width=v/max*100+'%';$(id).lastChild.textContent=s+' '+v}
 function render(){
@@ -697,9 +705,14 @@ function ferir(l,alvo,d){
 function reviverAliado(p){
   const d=P[p];d.cemiterio??=[];
   if(d.reviveUsado){dizer('O Renascimento já foi usado nesta partida.');return false;}
-  if(!d.cemiterio.length||d.campo.length>=3){dizer('Não há espaço ou monstro destruído para reviver.');return false;}
-  const k=d.cemiterio.pop(),c=C[k],m={id:++uid,k,a:c.a,v:c.v,vInicial:c.v,usado:true};
-  d.campo.push(m);d.reviveUsado=true;render();brilhar($('m'+m.id),k,32);flutuar($('m'+m.id),'RENASCIDO','#ffcf5c');
+  if(!d.cemiterio.length){dizer('Não há monstro destruído para reviver.');return false;}
+  const k=d.cemiterio.pop(),c=C[k];d.reviveUsado=true;
+  if(d.campo.length>=3){
+    if(d.mao.length>=9){d.cemiterio.push(k);d.reviveUsado=false;dizer('Não há espaço na arena nem na mão para reviver.');return false;}
+    d.mao.push(k);render();flutuar($('hp'+p),'CARTA REVIVIDA','#ffcf5c');dizer(c.n+' voltou para sua mão!');return true;
+  }
+  const m={id:++uid,k,a:c.a,v:c.v,vInicial:c.v,usado:true};
+  d.campo.push(m);render();brilhar($('m'+m.id),k,32);flutuar($('m'+m.id),'RENASCIDO','#ffcf5c');
   dizer(c.n+' voltou à arena!');return true;
 }
 function curar(p,n){P[p].hp=Math.min(P[p].max,P[p].hp+n);flutuar($('hp'+p),'+'+n,'#4ade80');barra('hp'+p,P[p].hp,P[p].max,'❤')}
